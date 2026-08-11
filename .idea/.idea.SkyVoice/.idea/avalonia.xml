@@ -3,7 +3,11 @@
   <component name="AvaloniaProject">
     <option name="projectPerEditor">
       <map>
+        <entry key="SkyVoice/App.axaml" value="SkyVoice/SkyVoice.csproj" />
         <entry key="SkyVoice/MainWindow.axaml" value="SkyVoice/SkyVoice.csproj" />
+        <entry key="SkyVoice/Views/AboutPage.axaml" value="SkyVoice/SkyVoice.csproj" />
+        <entry key="SkyVoice/Views/MainPage.axaml" value="SkyVoice/SkyVoice.csproj" />
+        <entry key="SkyVoice/Views/SettingPage.axaml" value="SkyVoice/SkyVoice.csproj" />
       </map>
     </option>
   </component>

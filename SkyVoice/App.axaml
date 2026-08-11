@@ -2,9 +2,114 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="SkyVoice.App"
              RequestedThemeVariant="Default">
-             <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
+    <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
 
     <Application.Styles>
         <FluentTheme />
+
+        <Style Selector="Border.card">
+            <Setter Property="Background" Value="{DynamicResource RegionBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="10" />
+        </Style>
+
+        <Style Selector="TextBlock.sectionTitle">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Margin" Value="0,0,0,2" />
+        </Style>
+        
+        <Style Selector="Button.primary">
+            <Setter Property="Background" Value="{DynamicResource PrimaryNormalBrush}" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="14,7" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource PrimaryHoverBrush}" />
+        </Style>
+        <Style Selector="Button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource PrimaryPressedBrush}" />
+        </Style>
+        
+        <Style Selector="Button.danger">
+            <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+        <Style Selector="Button.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource DangerBgBrush}" />
+        </Style>
+        
+        <Style Selector="Button.ptt">
+            <Setter Property="Background" Value="{DynamicResource PttBrush}" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderBrush" Value="{DynamicResource PttBorderBrush}" />
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="Bold" />
+        </Style>
+        <Style Selector="Button.ptt:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource PttHoverBrush}" />
+        </Style>
+
+        <!-- ══════════ 面板列表 ══════════ -->
+        <Style Selector="ListBox.panel">
+            <Setter Property="Background" Value="{DynamicResource RegionBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="6" />
+        </Style>
     </Application.Styles>
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://SkyVoice/Assets/IconPlaceholders.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="IconBrush" Color="#2D2D2D" />
+                    <SolidColorBrush x:Key="BackgroundBrush" Color="#F2F4F8" />
+                    <SolidColorBrush x:Key="SidebarBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="RegionBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BorderBrush" Color="#E2E7F0" />
+                    <SolidColorBrush x:Key="SecondaryTextBrush" Color="#6E7686" />
+                    <SolidColorBrush x:Key="PrimaryNormalBrush" Color="#409EFF" />
+                    <SolidColorBrush x:Key="PrimaryHoverBrush" Color="#66B1FF" />
+                    <SolidColorBrush x:Key="PrimaryPressedBrush" Color="#2E7BD6" />
+                    <SolidColorBrush x:Key="DangerBrush" Color="#E5484D" />
+                    <SolidColorBrush x:Key="DangerBgBrush" Color="#FDECEC" />
+                    <SolidColorBrush x:Key="NavHoverBrush" Color="#EAF1FB" />
+                    <SolidColorBrush x:Key="StatusBgBrush" Color="#EAF1FB" />
+                    <SolidColorBrush x:Key="PttBrush" Color="#3A4A6B" />
+                    <SolidColorBrush x:Key="PttHoverBrush" Color="#45587F" />
+                    <SolidColorBrush x:Key="PttBorderBrush" Color="#7BA4F0" />
+                </ResourceDictionary>
+
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="IconBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BackgroundBrush" Color="#1F2128" />
+                    <SolidColorBrush x:Key="SidebarBrush" Color="#262932" />
+                    <SolidColorBrush x:Key="RegionBrush" Color="#2A2D36" />
+                    <SolidColorBrush x:Key="BorderBrush" Color="#383C48" />
+                    <SolidColorBrush x:Key="SecondaryTextBrush" Color="#9AA3B2" />
+                    <SolidColorBrush x:Key="PrimaryNormalBrush" Color="#409EFF" />
+                    <SolidColorBrush x:Key="PrimaryHoverBrush" Color="#66B1FF" />
+                    <SolidColorBrush x:Key="PrimaryPressedBrush" Color="#2E7BD6" />
+                    <SolidColorBrush x:Key="DangerBrush" Color="#E5484D" />
+                    <SolidColorBrush x:Key="DangerBgBrush" Color="#3A2628" />
+                    <SolidColorBrush x:Key="NavHoverBrush" Color="#333845" />
+                    <SolidColorBrush x:Key="StatusBgBrush" Color="#333845" />
+                    <SolidColorBrush x:Key="PttBrush" Color="#3A4A6B" />
+                    <SolidColorBrush x:Key="PttHoverBrush" Color="#45587F" />
+                    <SolidColorBrush x:Key="PttBorderBrush" Color="#7BA4F0" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
 </Application>

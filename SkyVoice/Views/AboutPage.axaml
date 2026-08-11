@@ -1,0 +1,20 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="SkyVoice.Views.AboutPage">
+ <StackPanel Margin="18" MaxWidth="680" HorizontalAlignment="Left" Spacing="12">
+ <StackPanel Spacing="3" Margin="0,0,0,4">
+        <TextBlock Text="关于Sky Voice" FontSize="20" FontWeight="Bold" Margin="0,0,0,10"/>
+        <TextBlock Text="Sky Voice是Minecraft模组Simple Voice的外置客户端
+         " FontSize="15"></TextBlock>
+        <TextBlock Text="方便玩家即使在不进入游戏的情况下也可以进行语音聊天
+        " FontSize="15"></TextBlock>
+        <TextBlock Text="开发人员:XiaoxiaOnO  zydrawer  SunkenWood  FlyModeZ
+         " FontSize="15" Margin="0,13,0,0"></TextBlock>
+        <TextBlock Text="Copyright 2026 Sunzy Studio
+         " FontSize="15" Margin="0,13,0,0"></TextBlock>
+        </StackPanel>
+  </StackPanel>
+</UserControl>

@@ -1,8 +1,145 @@
-﻿<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             mc:Ignorable="d" d:DesignWidth="880" d:DesignHeight="700"
              x:Class="SkyVoice.Views.SettingPage">
-    Welcome to Avalonia!
+    <UserControl.Resources>
+        <PathGeometry x:Key="Save">M320.6666666666667 957.3333333333334C305.25 955.8333333333334 292.8333333333333 952.25 278.0833333333333 945C246.7083333333334 929.5 223.5 901.75 212.8333333333333 866.875L209.375 855.625L209.375 583.75C209.375 323.75 209.4583333333333 311.5 211.6666666666667 303.75C224.7916666666666 257.25 257.25 224.7916666666668 303.75 211.6666666666666C311.5 209.4583333333334 323.75 209.375 583.75 209.375L855.625 209.375L866.8749999999999 212.8750000000001C917.2083333333334 228.4583333333334 951.1666666666666 268.625 957.4583333333331 319.9583333333333C959.2499999999998 334.5416666666668 959.2499999999998 714.2083333333334 957.4583333333331 728.7916666666667C954.625 751.7916666666667 946.1666666666666 773.0833333333334 932.7916666666666 790.625C921.1666666666666 805.9166666666666 796.5416666666666 929.4166666666666 785.375 936.7083333333334C766.3333333333333 949.2083333333334 748.6666666666666 955.3333333333334 725.6249999999999 957.4583333333334C708.75 959.0416666666666 337.1666666666667 958.9166666666666 320.6666666666667 957.3333333333334M375.25 825.3333333333334L375.7083333333333 775.625L379.0833333333334 765.5416666666667C387.25 741.125 407.8333333333333 720.5833333333333 432.5 712.1666666666667L440.625 709.375L557.6666666666666 709.0416666666667C673.9583333333334 708.7083333333334 674.7916666666666 708.7083333333334 681.7499999999999 711.3333333333334C690.8333333333333 714.7083333333333 700.2916666666665 723.8333333333334 704.6666666666666 733.4166666666667C709.2916666666666 743.5416666666667 709.3333333333334 756.4583333333334 704.7083333333333 766.5C700.75 775.125 692.7083333333333 783.4583333333334 684.3333333333333 787.5833333333334L678.1249999999999 790.625L568.4583333333334 790.9583333333334L458.7499999999999 791.2916666666666L458.7499999999999 833.1666666666667L458.7499999999999 875.0416666666666L592.2083333333333 874.7083333333334L725.6249999999999 874.375L733.1249999999999 870.875C739.75 867.7916666666667 748.1666666666666 859.8333333333334 803.9999999999999 804C859.8333333333333 748.1666666666667 867.7916666666667 739.75 870.8749999999999 733.125L874.3749999999999 725.625L874.3749999999999 524.375L874.3749999999999 323.125L871.125 316.25C867.5 308.5416666666668 859.25 299.7083333333335 852.5416666666665 296.25C845.2916666666666 292.5833333333333 834.6666666666666 291.25 812.25 291.25L791.2499999999999 291.25L791.2499999999999 401.5833333333334C791.2083333333334 524.0833333333333 791.4999999999999 519.7916666666667 782.7916666666666 537.5C776.4166666666666 550.5833333333334 759.5 567.5416666666667 746.25 574.0833333333334C727.0833333333333 583.5833333333334 736.7916666666666 583 592.5 583.4583333333334C515.375 583.7083333333334 458.2916666666667 583.375 451.125 582.6666666666667C444.4583333333333 582 435 580.0416666666667 429.9166666666667 578.25C411.0833333333333 571.7083333333334 392.7083333333333 555.3333333333333 383.6666666666667 536.9583333333334C374.875 519.0416666666667 375.0416666666667 522.0833333333333 375.0416666666667 400.2916666666667L375 291.25L353.9166666666667 291.25C331 291.25 322.1666666666667 292.4166666666668 314.4166666666667 296.375C306.75 300.3333333333333 299.3333333333333 308.25 295.4166666666667 316.7083333333334L291.875 324.375L291.5416666666667 577.5C291.2916666666667 753.4166666666667 291.5833333333333 833.2916666666666 292.5416666666667 839.375C295.125 856.375 307.2916666666667 869.8333333333334 323.4166666666667 873.625C326 874.25 338.625 874.7916666666666 351.5 874.875L374.8333333333333 875L375.25 825.3333333333334M69.7083333333333 789.375C58.75 785.3333333333334 50 776.9166666666667 44.625 765.2916666666667L41.875 759.375L41.875 454.375L41.875 149.3750000000001L45.2083333333333 137.3333333333334C52.125 112.3333333333335 61.5416666666667 95.8333333333334 78.6666666666667 78.6666666666667C95.8333333333333 61.5416666666667 112.3333333333333 52.1250000000001 137.3333333333333 45.2083333333334L149.375 41.875L454.3749999999999 41.875L759.375 41.875L766.5833333333333 45.25C798.9166666666666 60.4166666666667 799.6249999999999 104.625 767.8333333333334 120.7083333333334L760.6249999999999 124.375L458.7499999999999 125C233.7916666666667 125.4583333333334 155.875 126.0000000000001 152.875 127.0833333333334C142.625 130.8333333333334 133.625 139.5833333333335 128.375 150.9583333333334L125.625 156.8750000000001L125 458.75L124.375 760.625L120.875 767.75C116.5 776.6666666666666 107.0833333333333 785.2916666666667 98 788.6666666666667C90 791.6666666666667 76.875 792 69.7083333333333 789.375M708.75 395.625L708.75 291.25L583.75 291.25L458.7499999999999 291.25L458.7499999999999 395.625L458.7499999999999 500L583.75 500L708.75 500L708.75 395.625</PathGeometry>
+        <PathGeometry x:Key="Bridge">M21,20H18a1,1,0,0,1-1-1V16a5,5,0,0,0,1.42-9.78A7,7,0,0,0,5.06,8.11,4,4,0,0,0,6,16H7v3a1,1,0,0,1-1,1H3a1,1,0,0,0,0,2H6a3,3,0,0,0,3-3V16h2v5a1,1,0,0,0,2,0V16h2v3a3,3,0,0,0,3,3h3a1,1,0,0,0,0-2ZM6,14a2,2,0,0,1,0-4A1,1,0,0,0,7,9a5,5,0,0,1,9.73-1.61,1,1,0,0,0,.78.67A3,3,0,0,1,20,11a3,3,0,0,1-3,3Z</PathGeometry>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="18" MaxWidth="680" HorizontalAlignment="Left" Spacing="12">
+
+            <StackPanel Spacing="3" Margin="0,0,0,4">
+                <TextBlock Text="连接设置" FontSize="20" FontWeight="Bold"/>
+                <TextBlock Text="配置服务器、玩家、音频设备与群组信息" FontSize="12"
+                           Foreground="{DynamicResource SecondaryTextBrush}"/>
+            </StackPanel>
+
+            <Border Classes="card" Padding="16,14">
+                <StackPanel Spacing="10">
+                    <TextBlock Classes="sectionTitle" Text="服务器"/>
+                    <DockPanel>
+                        <TextBlock Text="服务器地址" Width="110" VerticalAlignment="Center"/>
+                        <TextBox x:Name="HostBox"/>
+                    </DockPanel>
+                    <DockPanel>
+                        <TextBlock Text="HTTP 端口" Width="110" VerticalAlignment="Center"/>
+                        <TextBox x:Name="HttpPortBox"/>
+                    </DockPanel>
+                    <DockPanel>
+                        <TextBlock Text="Token" Width="110" VerticalAlignment="Center"/>
+                        <TextBox x:Name="TokenBox" PasswordChar="*"/>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card" Padding="16,14">
+                <StackPanel Spacing="10">
+                    <TextBlock Classes="sectionTitle" Text="玩家"/>
+                    <DockPanel>
+                        <TextBlock Text="玩家名" Width="110" VerticalAlignment="Center"/>
+                        <Button x:Name="ResetUuidBtn" DockPanel.Dock="Right" Content="按玩家ID生成"
+                                Click="ResetUuidBtn_Click" Margin="8,0,0,0"/>
+                        <TextBox x:Name="PlayerNameBox" TextChanged="PlayerNameBox_TextChanged"/>
+                    </DockPanel>
+                    <DockPanel>
+                        <TextBlock Text="玩家 UUID" Width="110" VerticalAlignment="Center"/>
+                        <TextBox x:Name="PlayerUuidBox" PlaceholderText="留空则按玩家名自动生成"/>
+                    </DockPanel>
+                    <DockPanel>
+                        <TextBlock Text="昵称" Width="110" VerticalAlignment="Center"/>
+                        <TextBox x:Name="NicknameBox" PlaceholderText="加入/建群时上报，群成员可见"/>
+                    </DockPanel>
+                    <TextBlock x:Name="UuidHint" Foreground="{DynamicResource SecondaryTextBrush}" FontSize="12" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card" Padding="16,14">
+                <StackPanel Spacing="10">
+                    <TextBlock Classes="sectionTitle" Text="设备"/>
+                    <DockPanel>
+                        <TextBlock Text="麦克风" Width="110" VerticalAlignment="Center"/>
+                        <ComboBox x:Name="MicCombo"/>
+                    </DockPanel>
+                    <DockPanel>
+                        <TextBlock Text="扬声器" Width="110" VerticalAlignment="Center"/>
+                        <ComboBox x:Name="SpeakerCombo"/>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card" Padding="16,14">
+                <StackPanel Spacing="10">
+                    <TextBlock Classes="sectionTitle" Text="群组（连接时自动加入）"/>
+                    <DockPanel>
+                        <TextBlock Text="群名" Width="110" VerticalAlignment="Center"/>
+                        <TextBox x:Name="GroupNameBox" PlaceholderText="留空则仅连接、不自动加群"/>
+                    </DockPanel>
+                    <DockPanel>
+                        <TextBlock Text="群密码" Width="110" VerticalAlignment="Center"/>
+                        <TextBox x:Name="GroupPasswordBox" PlaceholderText="有密码的群必填"/>
+                    </DockPanel>
+                    <DockPanel>
+                        <TextBlock Text="群类型" Width="110" VerticalAlignment="Center"/>
+                        <ComboBox x:Name="GroupTypeCombo" SelectedIndex="0">
+                            <ComboBoxItem Content="NORMAL（普通）"/>
+                            <ComboBoxItem Content="OPEN（公开）"/>
+                            <ComboBoxItem Content="ISOLATED（隔离）"/>
+                        </ComboBox>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card" Padding="16,14">
+                <StackPanel Spacing="10">
+                    <TextBlock Classes="sectionTitle" Text="语音处理"/>
+                    <DockPanel>
+                        <TextBlock Text="发送模式" Width="110" VerticalAlignment="Center"/>
+                        <ComboBox x:Name="ModeCombo" SelectedIndex="0">
+                            <ComboBoxItem Content="VAD 自动检测"/>
+                            <ComboBoxItem Content="PTT 按住说话"/>
+                        </ComboBox>
+                    </DockPanel>
+                    <DockPanel>
+                        <TextBlock Text="VAD 阈值" Width="110" VerticalAlignment="Center"/>
+                        <Slider x:Name="VadSlider" Minimum="0.005" Maximum="0.30" Value="0.03"
+                                ValueChanged="VadSlider_ValueChanged" MinWidth="100" Width="170"/>
+                        <TextBlock x:Name="VadValue" Width="48" TextAlignment="Right" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <CheckBox x:Name="DenoiseCheck" Content="RNNoise 降噪（需要原生库）"/>
+                    <CheckBox x:Name="AgcCheck" Content="自动增益 (AGC)"/>
+                </StackPanel>
+            </Border>
+
+
+            <Border Classes="card" Padding="16,14">
+                <StackPanel Spacing="10">
+                    <TextBlock Classes="sectionTitle" Text="网页版桥接（浏览器语音，无需安装客户端）"/>
+                    <TextBlock Text="启动后浏览器打开 http://localhost:28890/ 即可使用（本机或局域网），浏览器自动处理回声消除与降噪。"
+                               FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap"/>
+                    <DockPanel>
+                        <Button x:Name="BridgeBtn" DockPanel.Dock="Right" Click="BridgeBtn_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="6" Margin="5,0">
+                                <PathIcon Data="{StaticResource Bridge}" Width="15" Height="15" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="BridgeBtnText" Text="启动桥接" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <TextBlock x:Name="BridgeStatus" VerticalAlignment="Center" Text="未启动"
+                                   Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap" Margin="0,0,10,0"/>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+    
+            <Button x:Name="SaveBtn" Classes="primary" HorizontalAlignment="Right" Click="SaveBtn_Click" Margin="0,4,0,8">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <PathIcon Data="{StaticResource Save}" Width="15" Height="15" VerticalAlignment="Center"/>
+                    <TextBlock Text="保存全部" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+
+        </StackPanel>
+    </ScrollViewer>
 </UserControl>
