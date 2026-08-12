@@ -1,0 +1,180 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="880" d:DesignHeight="700"
+             x:Class="SkyVoice.Views.SettingPage">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="18" MaxWidth="680" HorizontalAlignment="Left" Spacing="12">
+
+            <StackPanel Spacing="3" Margin="0,0,0,4">
+                <TextBlock Text="连接设置" FontSize="20" FontWeight="Bold"/>
+                <TextBlock Text="配置服务器、玩家、音频设备与群组信息" FontSize="12"
+                           Foreground="{DynamicResource SecondaryTextBrush}"/>
+            </StackPanel>
+
+            <Border Classes="card" Padding="16,14">
+                <StackPanel Spacing="10">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <PathIcon Data="{StaticResource IconServer}" Width="15" Height="15" VerticalAlignment="Center"
+                                  Foreground="{DynamicResource PrimaryNormalBrush}"/>
+                        <TextBlock Classes="sectionTitle" Text="服务器" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <DockPanel>
+                        <TextBlock Text="服务器地址" Width="110" VerticalAlignment="Center"/>
+                        <TextBox x:Name="HostBox"/>
+                    </DockPanel>
+                    <DockPanel>
+                        <TextBlock Text="HTTP 端口" Width="110" VerticalAlignment="Center"/>
+                        <TextBox x:Name="HttpPortBox"/>
+                    </DockPanel>
+                    <DockPanel>
+                        <TextBlock Text="Token" Width="110" VerticalAlignment="Center"/>
+                        <TextBox x:Name="TokenBox" PasswordChar="*"/>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card" Padding="16,14">
+                <StackPanel Spacing="10">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <PathIcon Data="{StaticResource IconPerson}" Width="15" Height="15" VerticalAlignment="Center"
+                                  Foreground="{DynamicResource PrimaryNormalBrush}"/>
+                        <TextBlock Classes="sectionTitle" Text="玩家" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <DockPanel>
+                        <TextBlock Text="玩家名" Width="110" VerticalAlignment="Center"/>
+                        <Button x:Name="ResetUuidBtn" DockPanel.Dock="Right" Content="按玩家ID生成"
+                                Click="ResetUuidBtn_Click" Margin="8,0,0,0"/>
+                        <TextBox x:Name="PlayerNameBox" TextChanged="PlayerNameBox_TextChanged"/>
+                    </DockPanel>
+                    <DockPanel>
+                        <TextBlock Text="玩家 UUID" Width="110" VerticalAlignment="Center"/>
+                        <TextBox x:Name="PlayerUuidBox" PlaceholderText="留空则按玩家名自动生成"/>
+                    </DockPanel>
+                    <DockPanel>
+                        <TextBlock Text="昵称" Width="110" VerticalAlignment="Center"/>
+                        <TextBox x:Name="NicknameBox" PlaceholderText="加入/建群时上报，群成员可见"/>
+                    </DockPanel>
+                    <TextBlock x:Name="UuidHint" Foreground="{DynamicResource SecondaryTextBrush}" FontSize="12" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card" Padding="16,14">
+                <StackPanel Spacing="10">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <PathIcon Data="{StaticResource IconSpeaker}" Width="15" Height="15" VerticalAlignment="Center"
+                                  Foreground="{DynamicResource PrimaryNormalBrush}"/>
+                        <TextBlock Classes="sectionTitle" Text="设备" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <DockPanel>
+                        <TextBlock Text="麦克风" Width="110" VerticalAlignment="Center"/>
+                        <ComboBox x:Name="MicCombo"/>
+                    </DockPanel>
+                    <DockPanel>
+                        <TextBlock Text="扬声器" Width="110" VerticalAlignment="Center"/>
+                        <ComboBox x:Name="SpeakerCombo"/>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card" Padding="16,14">
+                <StackPanel Spacing="10">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <PathIcon Data="{StaticResource IconGroup}" Width="15" Height="15" VerticalAlignment="Center"
+                                  Foreground="{DynamicResource PrimaryNormalBrush}"/>
+                        <TextBlock Classes="sectionTitle" Text="群组（连接时自动加入）" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <DockPanel>
+                        <TextBlock Text="群名" Width="110" VerticalAlignment="Center"/>
+                        <TextBox x:Name="GroupNameBox" PlaceholderText="留空则仅连接、不自动加群"/>
+                    </DockPanel>
+                    <DockPanel>
+                        <TextBlock Text="群密码" Width="110" VerticalAlignment="Center"/>
+                        <TextBox x:Name="GroupPasswordBox" PlaceholderText="有密码的群必填"/>
+                    </DockPanel>
+                    <DockPanel>
+                        <TextBlock Text="群类型" Width="110" VerticalAlignment="Center"/>
+                        <ComboBox x:Name="GroupTypeCombo" SelectedIndex="0">
+                            <ComboBoxItem Content="NORMAL（普通）"/>
+                            <ComboBoxItem Content="OPEN（公开）"/>
+                            <ComboBoxItem Content="ISOLATED（隔离）"/>
+                        </ComboBox>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card" Padding="16,14">
+                <StackPanel Spacing="10">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <PathIcon Data="{StaticResource IconMic}" Width="15" Height="15" VerticalAlignment="Center"
+                                  Foreground="{DynamicResource PrimaryNormalBrush}"/>
+                        <TextBlock Classes="sectionTitle" Text="语音处理" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <DockPanel>
+                        <TextBlock Text="发送模式" Width="110" VerticalAlignment="Center"/>
+                        <ComboBox x:Name="ModeCombo" SelectedIndex="0">
+                            <ComboBoxItem Content="VAD 自动检测"/>
+                            <ComboBoxItem Content="PTT 按住说话"/>
+                        </ComboBox>
+                    </DockPanel>
+                    <DockPanel>
+                        <TextBlock Text="VAD 阈值" Width="110" VerticalAlignment="Center"/>
+                        <Slider x:Name="VadSlider" Minimum="0.005" Maximum="0.30" Value="0.03"
+                                ValueChanged="VadSlider_ValueChanged" MinWidth="100" Width="170"/>
+                        <TextBlock x:Name="VadValue" Width="48" TextAlignment="Right" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <DockPanel>
+                        <TextBlock Text="降噪强度" Width="110" VerticalAlignment="Center"/>
+                        <ComboBox x:Name="DenoiseCombo" SelectedIndex="2">
+                            <ComboBoxItem Content="关"/>
+                            <ComboBoxItem Content="弱"/>
+                            <ComboBoxItem Content="中"/>
+                            <ComboBoxItem Content="强"/>
+                        </ComboBox>
+                    </DockPanel>
+                    <DockPanel>
+                        <TextBlock Text="输入增益" Width="110" VerticalAlignment="Center"/>
+                        <Slider x:Name="InputGainSlider" Minimum="-12" Maximum="24" Value="0"
+                                ValueChanged="InputGainSlider_ValueChanged" MinWidth="100" Width="170"/>
+                        <TextBlock x:Name="InputGainValue" Width="60" TextAlignment="Right" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <TextBlock Text="输入增益为手动基准（dB），自动增益 (AGC) 在其之上自动调节；两者叠加。"
+                               FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap"/>
+                    <CheckBox x:Name="AgcCheck" Content="自动增益 (AGC)"/>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card" Padding="16,14">
+                <StackPanel Spacing="10">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <PathIcon Data="{StaticResource IconBridge}" Width="15" Height="15" VerticalAlignment="Center"
+                                  Foreground="{DynamicResource PrimaryNormalBrush}"/>
+                        <TextBlock Classes="sectionTitle" Text="网页版桥接（浏览器语音，无需安装客户端）" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <TextBlock Text="启动后浏览器打开 http://localhost:28890/ 即可使用（本机或局域网），浏览器自动处理回声消除与降噪。"
+                               FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap"/>
+                    <DockPanel>
+                        <Button x:Name="BridgeBtn" DockPanel.Dock="Right" Click="BridgeBtn_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="6" Margin="5,0">
+                                <PathIcon Data="{StaticResource IconBridge}" Width="15" Height="15" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="BridgeBtnText" Text="启动桥接" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <TextBlock x:Name="BridgeStatus" VerticalAlignment="Center" Text="未启动"
+                                   Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap" Margin="0,0,10,0"/>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <Button x:Name="SaveBtn" Classes="primary" HorizontalAlignment="Stretch" Height="38"
+                    Click="SaveBtn_Click" Margin="0,4,0,8">
+                <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+                    <PathIcon Data="{StaticResource IconSave}" Width="15" Height="15" VerticalAlignment="Center"/>
+                    <TextBlock Text="保存全部" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

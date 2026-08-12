@@ -1,0 +1,104 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="700"
+        x:Class="SkyVoice.MainWindow"
+        Title="SkyVoice — Simple Voice Chat 客户端"
+        Width="1100" Height="700"
+        MinWidth="430" MinHeight="480"
+        Background="{DynamicResource BackgroundBrush}">
+
+    <Window.Styles>
+        <!-- ══════════ 导航按钮（Discord 服务器图标风格：圆形，选中变圆角方形） ══════════ -->
+        <Style Selector="Button.nav">
+            <Setter Property="Width" Value="42" />
+            <Setter Property="Height" Value="42" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="21" />
+        </Style>
+        <Style Selector="Button.nav PathIcon">
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}" />
+        </Style>
+        <Style Selector="Button.nav:pointerover">
+            <Setter Property="CornerRadius" Value="14" />
+        </Style>
+        <Style Selector="Button.nav:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource NavHoverBrush}" />
+        </Style>
+        <Style Selector="Button.nav.selected">
+            <Setter Property="Background" Value="{DynamicResource PrimaryNormalBrush}" />
+            <Setter Property="CornerRadius" Value="14" />
+        </Style>
+        <Style Selector="Button.nav.selected PathIcon">
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.nav.selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource PrimaryNormalBrush}" />
+        </Style>
+    </Window.Styles>
+
+    <Grid ColumnDefinitions="72,*">
+
+        <!-- ══════════ 左侧：窄导航栏（Discord 服务器栏风格） ══════════ -->
+        <Border Background="{DynamicResource SidebarBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="0,0,1,0">
+            <DockPanel>
+
+                <StackPanel DockPanel.Dock="Top" HorizontalAlignment="Center" Margin="0,14,0,10" Spacing="10">
+                    <Border Width="42" Height="42" CornerRadius="21"
+                            Background="{DynamicResource PrimaryNormalBrush}">
+                        <PathIcon Data="{StaticResource IconHeadset}" Width="22" Height="22"
+                                  Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <Border Width="32" Height="2" CornerRadius="1"
+                            Background="{DynamicResource BorderBrush}" HorizontalAlignment="Center"/>
+                </StackPanel>
+
+                <Border DockPanel.Dock="Bottom" Margin="0,0,0,12" HorizontalAlignment="Center">
+                    <TextBlock Text="beta 1.3" FontSize="10"
+                               Foreground="{DynamicResource SecondaryTextBrush}"/>
+                </Border>
+
+                <StackPanel Spacing="4">
+                    <Grid ColumnDefinitions="4,*" Height="46">
+                        <Border x:Name="MainInd" Width="4" Height="20" CornerRadius="0,2,2,0"
+                                Background="{DynamicResource IconBrush}" VerticalAlignment="Center"
+                                IsVisible="False"/>
+                        <Button x:Name="MainPageBtn" Classes="nav" Grid.Column="1" Click="MainPageBtn_Click"
+                                ToolTip.Tip="主界面">
+                            <PathIcon Data="{StaticResource IconHeadset}" Width="20" Height="20" VerticalAlignment="Center"/>
+                        </Button>
+                    </Grid>
+                    <Grid ColumnDefinitions="4,*" Height="46">
+                        <Border x:Name="SettingInd" Width="4" Height="20" CornerRadius="0,2,2,0"
+                                Background="{DynamicResource IconBrush}" VerticalAlignment="Center"
+                                IsVisible="False"/>
+                        <Button x:Name="SettingPageBtn" Classes="nav" Grid.Column="1" Click="SettingPageBtn_Click"
+                                ToolTip.Tip="连接设置">
+                            <PathIcon Data="{StaticResource IconSettings}" Width="20" Height="20" VerticalAlignment="Center"/>
+                        </Button>
+                    </Grid>
+                    <Grid ColumnDefinitions="4,*" Height="46">
+                        <Border x:Name="AboutInd" Width="4" Height="20" CornerRadius="0,2,2,0"
+                                Background="{DynamicResource IconBrush}" VerticalAlignment="Center"
+                                IsVisible="False"/>
+                        <Button x:Name="AboutPageBtn" Classes="nav" Grid.Column="1" Click="AboutPageBtn_Click"
+                                ToolTip.Tip="关于">
+                            <PathIcon Data="{StaticResource IconInfo}" Width="20" Height="20" VerticalAlignment="Center"/>
+                        </Button>
+                    </Grid>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <TransitioningContentControl x:Name="ContentArea"
+                                     Grid.Column="1"
+                                     PageTransition="{StaticResource PageSlide}" />
+    </Grid>
+</Window>

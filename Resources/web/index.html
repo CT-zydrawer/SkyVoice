@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VoiceChat 网页版 v2</title>
+<style>
+  :root { --bg:#1e1e2e; --card:#313244; --card2:#45475a; --fg:#cdd6f4; --dim:#a6adc8;
+          --acc:#89b4fa; --ok:#a6e3a1; --err:#f38ba8; --warn:#f9e2af; --border:#585b70; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:"Microsoft YaHei",system-ui,sans-serif; background:var(--bg); color:var(--fg);
+         padding:14px; max-width:1000px; margin:0 auto; }
+  h1 { font-size:18px; margin-bottom:10px; display:flex; align-items:center; gap:10px; }
+  h1 .dot { width:10px; height:10px; border-radius:50%; background:#585b70; }
+  h1 .dot.ok { background:var(--ok); } h1 .dot.err { background:var(--err); } h1 .dot.warn { background:var(--warn); }
+  .card { background:var(--card); border-radius:10px; padding:12px 14px; margin-bottom:10px; }
+  .card h3 { font-size:13px; color:var(--acc); margin-bottom:8px; }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:6px; }
+  label { font-size:12px; color:var(--dim); white-space:nowrap; }
+  input, select, button { background:var(--card2); color:var(--fg); border:1px solid var(--border);
+          border-radius:6px; padding:6px 10px; font-size:13px; }
+  input:focus, select:focus { outline:1px solid var(--acc); }
+  button { cursor:pointer; font-weight:bold; border:none; }
+  button:hover { filter:brightness(1.15); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  .btn-primary { background:var(--acc); color:#11111b; }
+  .btn-danger { background:var(--err); color:#11111b; }
+  .btn-ghost { background:var(--card2); color:var(--fg); }
+  .btn-ok { background:var(--ok); color:#11111b; }
+  input[type=range] { flex:1; min-width:80px; accent-color:var(--acc); }
+  input[type=color] { width:34px; height:28px; padding:2px; }
+  #pttBtn { width:100%; padding:18px; font-size:16px; background:var(--card2); color:var(--fg);
+            border-radius:8px; user-select:none; touch-action:none; }
+  #pttBtn.active { background:var(--err); color:#fff; }
+  #status { font-size:13px; font-weight:bold; }
+  #log { height:130px; overflow-y:auto; background:#11111b; border-radius:6px; padding:8px;
+         font-family:Consolas,monospace; font-size:12px; white-space:pre-wrap; }
+  .ok{color:var(--ok)} .err{color:var(--err)} .warn{color:var(--warn)}
+  #vuWrap { flex:1; height:12px; background:#11111b; border-radius:6px; overflow:hidden; min-width:80px; }
+  #vu { height:100%; width:0%; background:linear-gradient(90deg,var(--ok),var(--warn),var(--err)); transition:width .08s; }
+  .list { font-size:13px; line-height:1.9; }
+  .list .item { display:flex; align-items:center; gap:8px; padding:3px 0; }
+  .list button { margin-left:auto; padding:1px 8px; font-size:11px; }
+  .avatar { width:24px; height:24px; border-radius:5px; vertical-align:middle; flex-shrink:0; }
+  .swatches { display:flex; gap:6px; flex-wrap:wrap; margin:4px 0; }
+  .swatch { width:22px; height:22px; border-radius:5px; cursor:pointer; border:2px solid transparent; }
+  .swatch.sel { border-color:#fff; }
+  .tag { display:inline-block; font-size:11px; padding:1px 7px; border-radius:9px; background:var(--card2); margin-left:6px; }
+  .grow { color:var(--dim); font-size:12px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:0 12px; }
+  @media (max-width:720px) { .grid2 { grid-template-columns:1fr; } body { padding:8px; } }
+</style>
+</head>
+<body>
+<h1><span class="dot" id="headDot"></span>VoiceChat 网页版 <span class="tag" id="verTag">v2</span></h1>
+
+<!-- 服务器 / 配置 -->
+<div class="card">
+  <h3>服务器</h3>
+  <div class="row">
+    <label>配置</label>
+    <select id="profileSelect" style="flex:1"><option value="">(默认)</option></select>
+    <button class="btn-ghost" id="saveProfileBtn">保存为配置</button>
+    <button class="btn-danger" id="delProfileBtn" disabled>删除配置</button>
+  </div>
+  <div class="row">
+    <label>服务器 IP</label><input id="server" style="width:110px">
+    <label>HTTP 端口</label><input id="httpPort" value="28888" style="width:58px">
+    <label>Token</label><input id="token" style="width:110px">
+    <label>UUID</label><input id="uuid" style="width:180px">
+    <label>昵称</label><input id="nickname" style="width:80px">
+  </div>
+  <div class="row">
+    <label>模式</label>
+    <select id="mode"><option value="vad">自动语音</option><option value="ptt">按住说话</option></select>
+    <button class="btn-primary" id="connectBtn">连接</button>
+    <button class="btn-danger" id="disconnectBtn" disabled>断开</button>
+    <button class="btn-ghost" id="muteBtn" disabled>静音</button>
+    <span id="status">未连接</span>
+  </div>
+</div>
+
+<!-- 音频 -->
+<div class="card">
+  <h3>音频</h3>
+  <div class="row">
+    <label>麦克风</label><select id="micSelect"></select>
+    <label>扬声器</label><select id="speakerSelect"></select>
+    <label class="chk"><input type="checkbox" id="noiseSupp" checked> 降噪</label>
+    <label class="chk"><input type="checkbox" id="echoCanc" checked> 回声消除</label>
+  </div>
+  <div class="row">
+    <label>灵敏度</label>
+    <input type="range" id="threshold" min="1" max="50" value="2">
+    <span id="thresholdVal" class="grow">2%</span>
+    <button class="btn-ghost" id="applyAudioBtn">应用音频设置</button>
+  </div>
+</div>
+
+<div class="card">
+  <h3>按住说话（PTT 模式按住不放 / 空格键）</h3>
+  <button id="pttBtn">按住说话</button>
+  <div class="row" style="margin-top:8px">
+    <span id="speaking">无人说话</span>
+    <div id="vuWrap"><div id="vu"></div></div>
+  </div>
+</div>
+
+<div class="grid2">
+  <!-- 群组 -->
+  <div class="card">
+    <h3>群组</h3>
+    <div class="row">
+      <input id="newGroupName" placeholder="新群名" style="flex:1">
+      <input id="newGroupPwd" placeholder="密码(可选)" style="width:90px">
+      <select id="newGroupType" style="width:90px">
+        <option value="NORMAL">普通</option><option value="OPEN">公开</option><option value="ISOLATED">隔离</option>
+      </select>
+    </div>
+    <div class="row">
+      <button class="btn-primary" id="createGroupBtn">创建群</button>
+      <button class="btn-ghost" id="leaveGroupBtn" disabled>离开当前群</button>
+      <button class="btn-ghost" id="refreshGroupsBtn">刷新群列表</button>
+      <button class="btn-ghost" id="refreshMembersBtn">刷新成员</button>
+    </div>
+    <div id="groupList" class="list grow">（连接后刷新可见）</div>
+    <h3 style="margin-top:8px">群成员（30 秒自动刷新）</h3>
+    <div id="memberList" class="list">（连接后可见）</div>
+  </div>
+
+  <!-- 在线玩家 + 服务器状态 -->
+  <div class="card">
+    <h3>在线玩家 <button class="btn-ghost" id="refreshPlayersBtn" style="float:right">刷新</button></h3>
+    <div id="playerList" class="list grow">（需连接后查询）</div>
+    <h3 style="margin-top:10px">服务器状态</h3>
+    <div id="serverInfo" class="grow">（未查询）</div>
+  </div>
+</div>
+
+<!-- 日志 -->
+<div class="card">
+  <h3>日志</h3>
+  <div id="log"></div>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+let ws = null, audioCtx = null, micStream = null, micNode = null, scriptIn = null, scriptOut = null;
+let mode = 'vad', pttDown = false, connected = false, muted = false, manualClose = false;
+let frameBuf = new Int16Array(960), frameCount = 0, micStarted = false;
+const playQueue = [];
+let threshold = 0.02;
+let currentSpeaker = null, lastSpeakerTime = 0;
+const memberNames = {};
+let reconnectAttempt = 0, reconnectTimer = null;
+
+// ---------- 多服务器配置 ----------
+let profiles = [];
+let currentProfileName = '';
+function loadProfiles() {
+  try { profiles = JSON.parse(localStorage.getItem('vc_profiles') || '[]'); } catch(e) { profiles = []; }
+}
+function saveProfiles() { localStorage.setItem('vc_profiles', JSON.stringify(profiles)); }
+function renderProfiles() {
+  const sel = $('profileSelect');
+  sel.innerHTML = '';
+  profiles.forEach(p => { const o = document.createElement('option'); o.value = p.name; o.textContent = p.name; sel.appendChild(o); });
+  sel.value = currentProfileName || '';
+  $('delProfileBtn').disabled = !currentProfileName;
+}
+function captureForm() {
+  return { server:$('server').value.trim(), httpPort:parseInt($('httpPort').value)||28888, token:$('token').value.trim(),
+    uuid:$('uuid').value.trim(), nickname:$('nickname').value.trim(), mode:$('mode').value };
+}
+function applyProfile(p) {
+  $('server').value = p.server || ''; $('httpPort').value = p.httpPort || 28888;
+  $('token').value = p.token || ''; $('uuid').value = p.uuid || '';
+  $('nickname').value = p.nickname || ''; $('mode').value = p.mode || 'vad';
+  currentProfileName = p.name || '';
+  renderProfiles();
+}
+$('saveProfileBtn').onclick = () => {
+  const p = captureForm();
+  if (!p.server || !p.token || !p.uuid) { log('请先填 IP / Token / UUID 再保存', 'err'); return; }
+  const name = prompt('配置名称：', p.server);
+  if (!name) return;
+  p.name = name;
+  const idx = profiles.findIndex(x => x.name === name);
+  if (idx >= 0) profiles[idx] = p; else profiles.push(p);
+  saveProfiles(); currentProfileName = name; renderProfiles(); log('已保存配置: ' + name, 'ok');
+};
+$('delProfileBtn').onclick = () => {
+  if (!currentProfileName) return;
+  if (!confirm('删除配置「' + currentProfileName + '」？')) return;
+  profiles = profiles.filter(x => x.name !== currentProfileName);
+  saveProfiles(); currentProfileName = ''; renderProfiles(); log('配置已删除', 'warn');
+};
+$('profileSelect').onchange = e => {
+  const p = profiles.find(x => x.name === e.target.value);
+  if (p) applyProfile(p);
+};
+
+// ---------- 日志 ----------
+function log(msg, cls) {
+  const t = new Date().toTimeString().slice(0,8);
+  const line = document.createElement('div');
+  line.className = cls || '';
+  line.textContent = `[${t}] ${msg}`;
+  const box = $('log'); box.appendChild(line); box.scrollTop = box.scrollHeight;
+  while (box.children.length > 400) box.removeChild(box.firstChild);
+}
+
+// ---------- 头像（本地彩色首字母 + 网络增强） ----------
+function hashStr(s) { let h = 0; for (let i=0;i<s.length;i++) h = (h*31 + s.charCodeAt(i)) >>> 0; return h; }
+function avatarDataUri(uuid, name, size) {
+  const hue = hashStr(uuid) % 360;
+  const letter = (name && name.length ? name.charAt(0) : '?').toUpperCase();
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"><rect width="${size}" height="${size}" fill="hsl(${hue},55%,42%)"/><text x="50%" y="54%" font-size="${size*0.55}" font-family="sans-serif" fill="#fff" text-anchor="middle" dominant-baseline="middle">${letter}</text></svg>`;
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+}
+function makeAvatar(uuid, name, size) {
+  const img = document.createElement('img');
+  img.className = 'avatar'; img.width = size; img.height = size; img.src = avatarDataUri(uuid, name, size);
+  // 网络增强：尝试 mc-heads 皮肤头像，失败/离线服保持本地
+  const net = new Image();
+  net.onload = () => { img.src = net.src; };
+  net.onerror = () => {};
+  net.src = 'https://mc-heads.net/avatar/' + uuid + '/' + size;
+  return img;
+}
+
+// ---------- API 代理调用（同源 /api，走本地桥） ----------
+async function apiFetch(path, params) {
+  const q = new URLSearchParams();
+  q.set('server', $('server').value.trim());
+  q.set('port', $('httpPort').value || '28888');
+  q.set('token', $('token').value.trim());
+  q.set('path', path);
+  for (const k in params) q.set(k, params[k]);
+  const resp = await fetch('/api?' + q.toString());
+  const json = await resp.json();
+  if (!json.ok) throw new Error(json.error || ('HTTP ' + resp.status));
+  return json;
+}
+
+// ---------- 连接 ----------
+$('connectBtn').onclick = async () => {
+  const server = $('server').value.trim(), token = $('token').value.trim(), uuid = $('uuid').value.trim();
+  if (!server || !token || !uuid) { log('请填写 IP / Token / UUID', 'err'); return; }
+  mode = $('mode').value; threshold = $('threshold').value / 100;
+  manualClose = false; reconnectAttempt = 0;
+  try {
+    await initMic();
+    openWs();
+  } catch (e) { log('初始化失败: ' + e.message, 'err'); }
+};
+$('disconnectBtn').onclick = () => { manualClose = true; doDisconnect(true); };
+
+function openWs() {
+  if (ws && ws.readyState <= 1) return;
+  const host = location.hostname;
+  ws = new WebSocket(`ws://${host}:28889`);
+  ws.binaryType = 'arraybuffer';
+  ws.onopen = () => {
+    log('WS 已连接，发送连接信息...');
+    sendJson({ type:'hello', server:$('server').value.trim(), httpPort:parseInt($('httpPort').value)||28888,
+      token:$('token').value.trim(), uuid:$('uuid').value.trim(), group:'',
+      password:'', nickname:$('nickname').value.trim() });
+  };
+  ws.onmessage = ev => {
+    if (typeof ev.data === 'string') {
+      const msg = JSON.parse(ev.data);
+      if (msg.type === 'status') {
+        connected = msg.msg === 'connected';
+        setConnectedUI(connected);
+        if (msg.msg === 'connecting') { $('status').textContent = '连接中...'; $('headDot').className = 'dot warn'; }
+        if (connected) { reconnectAttempt = 0; refreshGroups(); refreshMembers(); refreshPlayers(); refreshStatus(); }
+      } else if (msg.type === 'log') log(msg.msg);
+      else if (msg.type === 'error') { log(msg.msg, 'err'); if (msg.msg.indexOf('连接失败') >= 0) setConnectedUI(false); }
+      else if (msg.type === 'groups') renderGroups(msg.list || []);
+      else if (msg.type === 'members') renderMembers(msg.list || []);
+      else if (msg.type === 'groupCreated') { log(msg.msg, 'ok'); refreshGroups(); refreshMembers(); }
+      else if (msg.type === 'groupDeleted') { log(msg.msg, 'ok'); refreshGroups(); refreshMembers(); }
+      else if (msg.type === 'joined') { log(msg.msg, 'ok'); refreshGroups(); refreshMembers(); }
+      else if (msg.type === 'left') { log(msg.msg, 'ok'); refreshGroups(); refreshMembers(); }
+      else if (msg.type === 'speaker') { currentSpeaker = msg.uuid; lastSpeakerTime = Date.now(); updateSpeakerDisplay(); }
+    } else {
+      const bytes = new Uint8Array(ev.data);
+      if (bytes.length === 960) {
+        const f = new Float32Array(960);
+        for (let i = 0; i < 480; i++) {
+          const v = ((bytes[i*2] | (bytes[i*2+1] << 8)) << 16) / 2147483648;
+          f[i*2] = v;
+          f[i*2+1] = (i + 1 < 480) ? ((((bytes[(i+1)*2] | (bytes[(i+1)*2+1] << 8)) << 16) / 2147483648) + v) / 2 : v; // 线性插值升采样
+        }
+        playQueue.push(f);
+        if (playQueue.length > 90) playQueue.shift();
+      }
+    }
+  };
+  ws.onclose = () => {
+    const wasConnected = connected;
+    connected = false; setConnectedUI(false);
+    if (wasConnected) log('连接已断开', 'err');
+    ws = null;
+    if (!manualClose) scheduleReconnect();
+  };
+  ws.onerror = () => log('WS 错误', 'err');
+}
+
+function scheduleReconnect() {
+  if (manualClose) return;
+  reconnectAttempt++;
+  if (reconnectAttempt > 6) { log('自动重连失败次数过多，已停止，请手动连接', 'err'); return; }
+  const delay = Math.min(30000, 5000 * (1 << Math.min(reconnectAttempt - 1, 3)));
+  log(`将在 ${delay/1000} 秒后自动重连（第 ${reconnectAttempt} 次）`, 'warn');
+  clearTimeout(reconnectTimer);
+  reconnectTimer = setTimeout(() => {
+    if (manualClose) return;
+    $('status').textContent = '重连中...'; $('headDot').className = 'dot warn';
+    try { openWs(); } catch (e) { log('重连失败: ' + e.message, 'err'); scheduleReconnect(); }
+  }, delay);
+}
+
+function doDisconnect(stopMicToo) {
+  if (ws) { sendJson({type:'disconnect'}); try { ws.close(); } catch(e){} ws = null; }
+  if (stopMicToo) stopMic();
+  connected = false; setConnectedUI(false);
+  if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+}
+
+function setConnectedUI(c) {
+  $('status').textContent = c ? '已连接' : '未连接';
+  $('status').className = c ? 'ok' : '';
+  $('headDot').className = c ? 'dot ok' : 'dot';
+  $('connectBtn').disabled = c;
+  $('disconnectBtn').disabled = !c;
+  $('muteBtn').disabled = !c;
+  $('leaveGroupBtn').disabled = !c;
+}
+
+function sendJson(obj) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); }
+
+// ---------- PTT ----------
+$('pttBtn').addEventListener('pointerdown', e => { e.preventDefault(); pttDown = true; $('pttBtn').classList.add('active'); });
+$('pttBtn').addEventListener('pointerup', () => { pttDown = false; $('pttBtn').classList.remove('active'); });
+$('pttBtn').addEventListener('pointerleave', () => { pttDown = false; $('pttBtn').classList.remove('active'); });
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space' && mode === 'ptt') {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+    e.preventDefault(); pttDown = true; $('pttBtn').classList.add('active');
+  }
+});
+document.addEventListener('keyup', e => { if (e.code === 'Space') { pttDown = false; $('pttBtn').classList.remove('active'); } });
+
+// ---------- 静音 ----------
+$('muteBtn').onclick = () => {
+  muted = !muted;
+  $('muteBtn').textContent = muted ? '取消静音' : '静音';
+  $('muteBtn').className = muted ? 'btn-danger' : 'btn-ghost';
+  log(muted ? '已静音' : '已取消静音', 'warn');
+};
+
+// ---------- 灵敏度 ----------
+$('threshold').oninput = e => { $('thresholdVal').textContent = e.target.value + '%'; threshold = e.target.value / 100; };
+
+// ---------- 音频设备 ----------
+async function listDevices() {
+  try {
+    await navigator.mediaDevices.getUserMedia({ audio: true });
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    $('micSelect').innerHTML = ''; $('speakerSelect').innerHTML = '';
+    devices.forEach(d => {
+      if (d.kind === 'audioinput') {
+        const o = document.createElement('option'); o.value = d.deviceId;
+        o.textContent = d.label || ('麦克风 ' + $('micSelect').children.length);
+        $('micSelect').appendChild(o);
+      } else if (d.kind === 'audiooutput') {
+        const o = document.createElement('option'); o.value = d.deviceId;
+        o.textContent = d.label || ('扬声器 ' + $('speakerSelect').children.length);
+        $('speakerSelect').appendChild(o);
+      }
+    });
+    const savedMic = localStorage.getItem('vc_mic'), savedSpk = localStorage.getItem('vc_speaker');
+    if (savedMic) $('micSelect').value = savedMic;
+    if (savedSpk) $('speakerSelect').value = savedSpk;
+  } catch (e) { log('无法枚举设备（麦克风权限被拒？）: ' + e.message, 'err'); }
+}
+
+$('applyAudioBtn').onclick = async () => {
+  localStorage.setItem('vc_mic', $('micSelect').value || '');
+  localStorage.setItem('vc_speaker', $('speakerSelect').value || '');
+  localStorage.setItem('vc_noise', $('noiseSupp').checked ? '1':'0');
+  localStorage.setItem('vc_echo', $('echoCanc').checked ? '1':'0');
+  stopMic(); await initMic(); log('音频设置已应用', 'ok');
+};
+
+// ---------- 采集：AudioWorklet（Blob 内联，失败回退 ScriptProcessor） ----------
+const MIC_WORKLET = `
+class MicWorklet extends AudioWorkletProcessor {
+  constructor(){ super(); this.buf = new Float32Array(960); this.n = 0; }
+  process(inputs){
+    const ch = inputs[0] && inputs[0][0];
+    if (!ch) return true;
+    for (let i = 0; i < ch.length; i++) {
+      this.buf[this.n++] = ch[i];
+      if (this.n >= 960) { this.port.postMessage(this.buf); this.buf = new Float32Array(960); this.n = 0; }
+    }
+    return true;
+  }
+}
+registerProcessor('mic-worklet', MicWorklet);`;
+
+async function initMic() {
+  if (audioCtx) return;
+  const constraints = { audio: {
+    sampleRate: 48000,
+    echoCancellation: $('echoCanc').checked,
+    noiseSuppression: $('noiseSupp').checked,
+    deviceId: $('micSelect').value ? { exact: $('micSelect').value } : undefined
+  }};
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 48000 });
+  await audioCtx.resume();
+  micStream = await navigator.mediaDevices.getUserMedia(constraints);
+  const source = audioCtx.createMediaStreamSource(micStream);
+  micStarted = false;
+  let workletOk = false;
+  try {
+    await audioCtx.audioWorklet.addModule(URL.createObjectURL(new Blob([MIC_WORKLET], {type:'application/javascript'})));
+    micNode = new AudioWorkletNode(audioCtx, 'mic-worklet');
+    micNode.port.onmessage = e => {
+      if (!micStarted) return;
+      const data = e.data;
+      for (let i = 0; i < 960; i++) frameBuf[i] = data[i] * 32767;
+      sendFrame();
+    };
+    source.connect(micNode);
+    workletOk = true;
+    log('音频引擎: AudioWorklet', 'ok');
+  } catch (e) {
+    // 回退 ScriptProcessor（旧浏览器）
+    try { source.disconnect(); } catch(e2){}
+    scriptIn = audioCtx.createScriptProcessor(4096, 1, 1);
+    scriptIn.onaudioprocess = ev => {
+      if (!micStarted) return;
+      const data = ev.inputBuffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) {
+        frameBuf[frameCount++] = data[i] * 32767;
+        if (frameCount === 960) { frameCount = 0; sendFrame(); }
+      }
+    };
+    source.connect(scriptIn);
+    log('音频引擎: ScriptProcessor（回退）', 'warn');
+  }
+  micStarted = true;
+  // 扬声器
+  scriptOut = audioCtx.createScriptProcessor(4096, 1, 1);
+  scriptOut.onaudioprocess = ev => {
+    const out = ev.outputBuffer.getChannelData(0);
+    let written = 0;
+    while (written < out.length && playQueue.length > 0) {
+      const f = playQueue[0];
+      const n = Math.min(f.length, out.length - written);
+      out.set(f.subarray(0, n), written);
+      if (n < f.length) playQueue[0] = f.subarray(n); else playQueue.shift();
+      written += n;
+    }
+  };
+  scriptOut.connect(audioCtx.destination);
+  try {
+    if ($('speakerSelect').value && audioCtx.setSinkId) await audioCtx.setSinkId($('speakerSelect').value);
+  } catch (e) { log('扬声器切换失败（忽略）: ' + e.message, 'warn'); }
+  log('麦克风已就绪 (48kHz, 20ms 帧)');
+}
+
+function stopMic() {
+  micStarted = false;
+  if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+  if (micNode) { try { micNode.disconnect(); } catch(e){} micNode = null; }
+  if (scriptIn) { try { scriptIn.disconnect(); } catch(e){} scriptIn = null; }
+  if (scriptOut) { try { scriptOut.disconnect(); } catch(e){} scriptOut = null; }
+  if (audioCtx) { try { audioCtx.close(); } catch(e){} audioCtx = null; }
+  frameCount = 0; playQueue.length = 0;
+}
+
+// ---------- 发送（VAD/PTT/静音） ----------
+function sendFrame() {
+  if (!ws || ws.readyState !== 1 || !connected || muted) return;
+  let send = false;
+  if (mode === 'ptt') {
+    send = pttDown;
+  } else {
+    let sum = 0;
+    for (let i = 0; i < 960; i++) { const v = frameBuf[i] / 32768; sum += v * v; }
+    const rms = Math.sqrt(sum / 960);
+    $('vu').style.width = Math.min(100, rms * 500) + '%';
+    send = rms >= threshold;
+  }
+  if (!send) return;
+  const bytes = new Uint8Array(1920);
+  for (let i = 0; i < 960; i++) {
+    bytes[i*2] = frameBuf[i] & 0xFF;
+    bytes[i*2+1] = (frameBuf[i] >> 8) & 0xFF;
+  }
+  ws.send(bytes.buffer);
+}
+
+// ---------- 群组 ----------
+function refreshGroups() { sendJson({type:'listGroups'}); }
+function refreshMembers() { sendJson({type:'members'}); }
+$('refreshGroupsBtn').onclick = refreshGroups;
+$('refreshMembersBtn').onclick = refreshMembers;
+$('leaveGroupBtn').onclick = () => {
+  if (!confirm('确认离开当前群？')) return;
+  sendJson({type:'leaveGroup'});
+};
+// [fix] 创建群（Java v2 原版按钮无 handler；群类型键用 groupType，避免与消息类型同名冲突）
+$('createGroupBtn').onclick = () => {
+  const name = $('newGroupName').value.trim();
+  if (!name) { log('请输入群名', 'err'); return; }
+  sendJson({ type:'createGroup', name, password: $('newGroupPwd').value.trim(), groupType: $('newGroupType').value });
+};
+
+function renderGroups(groups) {
+  const box = $('groupList');
+  box.innerHTML = '';
+  if (!groups || groups.length === 0) { box.textContent = '（暂无群）'; return; }
+  groups.forEach(g => {
+    const row = document.createElement('div');
+    row.className = 'item';
+    const name = document.createElement('span');
+    name.textContent = g.name + (g.hasPassword ? ' 🔒' : '') + (g.type && g.type !== 'NORMAL' ? ' [' + g.type + ']' : '');
+    const joinBtn = document.createElement('button');
+    joinBtn.textContent = '加入';
+    joinBtn.className = 'btn-ok';
+    joinBtn.onclick = () => {
+      if (g.hasPassword) {
+        const pwd = prompt('群「' + g.name + '」需要密码：');
+        if (pwd === null) return;
+        sendJson({ type:'joinGroup', group: g.name, password: pwd });
+      } else {
+        sendJson({ type:'joinGroup', group: g.name, password: '' });
+      }
+    };
+    const delBtn = document.createElement('button');
+    delBtn.textContent = '删除';
+    delBtn.className = 'btn-danger';
+    delBtn.onclick = () => {
+      if (confirm('确认删除群「' + g.name + '」？群内所有成员将被移出。')) {
+        sendJson({ type:'deleteGroup', name: g.name });
+      }
+    };
+    row.appendChild(name); row.appendChild(joinBtn); row.appendChild(delBtn);
+    box.appendChild(row);
+  });
+}
+
+function renderMembers(members) {
+  const box = $('memberList');
+  box.innerHTML = '';
+  for (const k in memberNames) delete memberNames[k];
+  if (!members || members.length === 0) { box.textContent = '（暂无成员）'; return; }
+  members.forEach(m => {
+    memberNames[m.uuid] = m.name;
+    const row = document.createElement('div');
+    row.className = 'item';
+    row.appendChild(makeAvatar(m.uuid, m.name, 24));
+    const span = document.createElement('span');
+    span.textContent = m.name;
+    row.appendChild(span);
+    box.appendChild(row);
+  });
+}
+
+// ---------- 在线玩家 + 服务器状态 ----------
+async function refreshPlayers() {
+  try {
+    const json = await apiFetch('/players');
+    const box = $('playerList');
+    box.innerHTML = '';
+    if (!json.players || json.players.length === 0) { box.textContent = '（暂无玩家在线）'; return; }
+    json.players.forEach(p => {
+      const row = document.createElement('div');
+      row.className = 'item';
+      row.appendChild(makeAvatar(p.uuid, p.name, 24));
+      const span = document.createElement('span');
+      span.innerHTML = p.name + ' <span class="tag" style="background:#3a3a55;color:#a6e3a1">在线</span>';
+      row.appendChild(span);
+      box.appendChild(row);
+    });
+  } catch (e) { $('playerList').textContent = '（' + e.message + '）'; }
+}
+$('refreshPlayersBtn').onclick = refreshPlayers;
+
+async function refreshStatus() {
+  try {
+    const j = await apiFetch('/status');
+    const up = Math.floor(j.uptimeSec / 60);
+    $('serverInfo').innerHTML = '插件 ' + j.pluginVersion + ' ｜ compat ' + j.compatVersion +
+      ' ｜ 在线 ' + j.onlinePlayers + ' 人 ｜ 群 ' + j.groupCount +
+      ' ｜ 运行 ' + up + ' 分钟 ｜ 密钥 ' + j.secretCount;
+    // [v2.3] 服务器关闭通知
+    if (j.serverClosing) {
+      $('serverInfo').innerHTML += '<br><span class="err" style="font-weight:bold">⚠️ 服务器正在关闭，请尽快保存退出</span>';
+      $('status').textContent = '服务器关闭中';
+      $('status').className = 'err';
+      $('headDot').className = 'dot err';
+    }
+  } catch (e) { $('serverInfo').textContent = '（' + e.message + '）'; }
+}
+
+// ---------- 说话状态 ----------
+function updateSpeakerDisplay() {
+  const sp = $('speaking');
+  sp.innerHTML = '';
+  if (!currentSpeaker || Date.now() - lastSpeakerTime > 1500) {
+    sp.textContent = '无人说话';
+    return;
+  }
+  sp.appendChild(makeAvatar(currentSpeaker, memberNames[currentSpeaker], 20));
+  const span = document.createElement('span');
+  span.style.marginLeft = '6px';
+  span.textContent = '说话中: ' + (memberNames[currentSpeaker] || '...');
+  sp.appendChild(span);
+  sp.className = 'ok';
+}
+setInterval(updateSpeakerDisplay, 300);
+setInterval(() => { if (connected) { refreshMembers(); refreshPlayers(); refreshStatus(); } }, 30000);
+
+// ---------- 启动 ----------
+loadProfiles(); renderProfiles();
+const saved = localStorage.getItem('vc_last_profile');
+if (saved) { const p = profiles.find(x => x.name === saved); if (p) applyProfile(p); }
+const savedFields = localStorage.getItem('vc_fields');
+if (savedFields) {
+  try {
+    const f = JSON.parse(savedFields);
+    ['server','httpPort','token','uuid','nickname','mode'].forEach(k => { if (f[k] !== undefined) $(k).value = f[k]; });
+    if (f.threshold) { $('threshold').value = f.threshold; $('thresholdVal').textContent = f.threshold + '%'; threshold = f.threshold / 100; }
+  } catch(e) {}
+}
+['server','httpPort','token','uuid','nickname','mode'].forEach(id => {
+  $(id).addEventListener('change', () => {
+    const f = captureForm(); f.threshold = $('threshold').value;
+    localStorage.setItem('vc_fields', JSON.stringify(f));
+    localStorage.setItem('vc_last_profile', currentProfileName);
+  });
+});
+listDevices();
+log('就绪。填好服务器信息点「连接」。');
+</script>
+</body>
+</html>

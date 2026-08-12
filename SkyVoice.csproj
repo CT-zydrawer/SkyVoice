@@ -1,0 +1,40 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.0.4" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.0.4" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.0.4" />
+    <PackageReference Include="Semi.Avalonia" Version="12.0.3" />
+    <PackageReference Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.1">
+      <IncludeAssets Condition="'$(Configuration)' != 'Debug'">None</IncludeAssets>
+      <PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="NAudio" Version="2.3.0" />
+    <!--
+      OpusDotNet 的 build 目标会强制要求 Platform=x86/x64（解决方案 AnyCPU 构建会直接报错）。
+      这里排除其 build 资产，改为显式拷贝原生 opus.dll，使 AnyCPU 解决方案也能编译。
+    -->
+    <PackageReference Include="OpusDotNet" Version="1.0.3" GeneratePathProperty="true" ExcludeAssets="build;buildTransitive" />
+    <PackageReference Include="OpusDotNet.opus.win-x64" Version="1.3.1" GeneratePathProperty="true" ExcludeAssets="build;buildTransitive" />
+    <PackageReference Include="YellowDogMan.RRNoise.NET" Version="0.1.6" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Services\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\web\index.html" />
+    <EmbeddedResource Include="Resources\web\api-demo.html" />
+  </ItemGroup>
+</Project>

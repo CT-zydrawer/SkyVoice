@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>VoiceChat API 演示台</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Microsoft YaHei", sans-serif; background: #1e1e2e; color: #cdd6f4; padding: 16px; max-width: 1100px; margin: 0 auto; }
+  h1 { font-size: 18px; color: #89b4fa; margin-bottom: 10px; }
+  .bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; background: #313244; border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; }
+  label { font-size: 12px; color: #a6adc8; }
+  input, select { background: #45475a; color: #cdd6f4; border: 1px solid #585b70; border-radius: 4px; padding: 5px 8px; font-size: 13px; }
+  .card { background: #313244; border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; }
+  .card h3 { font-size: 14px; margin-bottom: 8px; }
+  .method { display: inline-block; font-size: 11px; font-weight: bold; padding: 2px 8px; border-radius: 4px; margin-right: 6px; vertical-align: 2px; }
+  .GET { background: #a6e3a1; color: #11111b; }
+  .POST { background: #f9e2af; color: #11111b; }
+  .path { font-family: Consolas, monospace; color: #89b4fa; font-size: 13px; }
+  .desc { color: #a6adc8; font-size: 12px; margin: 4px 0 8px; }
+  .params { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+  .params input { width: 130px; }
+  button { background: #89b4fa; color: #11111b; border: none; border-radius: 4px; padding: 5px 14px; font-size: 13px; cursor: pointer; font-weight: bold; }
+  button:hover { background: #a6c8ff; }
+  pre { background: #11111b; border-radius: 4px; padding: 8px; font-family: Consolas, monospace; font-size: 12px; white-space: pre-wrap; word-break: break-all; max-height: 200px; overflow: auto; }
+  .ok { color: #a6e3a1; } .err { color: #f38ba8; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<h1>🎛 VoiceChat API 演示台</h1>
+<div class="bar">
+  <label>服务器 IP</label><input id="server" placeholder="14.103.217.95">
+  <label>HTTP端口</label><input id="httpPort" value="28888" style="width:56px">
+  <label>Token</label><input id="token" style="width:150px">
+</div>
+<div class="grid" id="cards"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const APIS = [
+  { name:'获取/复用 Secret', method:'GET', path:'/secret', desc:'取语音连接参数（Secret 复用，玩家退出/重启不丢）',
+    params:[{k:'uuid', label:'玩家UUID', ph:'a412f098-...'}] },
+  { name:'群列表', method:'GET', path:'/groups', desc:'全部群（名称/密码标记/类型）', params:[] },
+  { name:'加入群', method:'POST', path:'/group/join', desc:'加入已有群（支持昵称）',
+    params:[{k:'uuid', label:'玩家UUID'},{k:'group', label:'群名'},{k:'password', label:'密码(可选)'},{k:'name', label:'昵称(可选)'}] },
+  { name:'退出群', method:'POST', path:'/group/leave', desc:'退出当前群',
+    params:[{k:'uuid', label:'玩家UUID'}] },
+  { name:'创建群', method:'POST', path:'/group/create', desc:'建群并加入（类型 OPEN/NORMAL/ISOLATED）',
+    params:[{k:'uuid', label:'玩家UUID'},{k:'name', label:'群名'},{k:'password', label:'密码(可选)'},{k:'type', label:'类型', def:'OPEN'},{k:'nickname', label:'昵称(可选)'}] },
+  { name:'删除群', method:'POST', path:'/group/delete', desc:'删群（成员自动移出 + 广播）',
+    params:[{k:'group', label:'群名'}] },
+  { name:'群成员', method:'GET', path:'/group/members', desc:'当前群活跃成员（已退出玩家不显示）',
+    params:[{k:'group', label:'群名'}] },
+  { name:'在线玩家', method:'GET', path:'/players', desc:'当前在服务器里的 MC 玩家', params:[] },
+  { name:'服务器状态', method:'GET', path:'/status', desc:'版本/在线数/群数/Secret 数/uptime', params:[] },
+  { name:'主动断开', method:'POST', path:'/disconnect', desc:'通知服务端清理状态（Secret 保留）',
+    params:[{k:'uuid', label:'玩家UUID'}] },
+];
+
+// 持久化
+['server','httpPort','token'].forEach(id => {
+  const v = localStorage.getItem('api_'+id);
+  if (v !== null) $(id).value = v;
+});
+function saveBar() { ['server','httpPort','token'].forEach(id => localStorage.setItem('api_'+id, $(id).value)); }
+
+function buildCard(api) {
+  const card = document.createElement('div');
+  card.className = 'card';
+  const h = document.createElement('h3');
+  const m = document.createElement('span');
+  m.className = 'method ' + api.method;
+  m.textContent = api.method;
+  const p = document.createElement('span');
+  p.className = 'path';
+  p.textContent = api.path;
+  h.appendChild(m); h.appendChild(p);
+  const d = document.createElement('div');
+  d.className = 'desc';
+  d.textContent = api.desc;
+  const params = document.createElement('div');
+  params.className = 'params';
+  const inputs = {};
+  api.params.forEach(pr => {
+    const lab = document.createElement('label');
+    lab.textContent = pr.label + ':';
+    const inp = document.createElement('input');
+    inp.placeholder = pr.ph || pr.label;
+    if (pr.def) inp.value = pr.def;
+    inputs[pr.k] = inp;
+    params.appendChild(lab); params.appendChild(inp);
+  });
+  const btn = document.createElement('button');
+  btn.textContent = '发送';
+  const res = document.createElement('pre');
+  res.textContent = '（点击发送查看响应）';
+  btn.onclick = async () => {
+    saveBar();
+    const server = $('server').value.trim();
+    const token = $('token').value.trim();
+    if (!server || !token) { res.textContent = '错误：请先填服务器 IP 和 Token'; res.className = 'err'; return; }
+    // 走桥的同源代理（服务端无需开放 CORS）
+    const proxy = '/api?server=' + encodeURIComponent(server)
+      + '&port=' + encodeURIComponent($('httpPort').value || 28888)
+      + '&token=' + encodeURIComponent(token)
+      + '&path=' + encodeURIComponent(api.path);
+    const params = new URLSearchParams();
+    Object.keys(inputs).forEach(k => { if (inputs[k].value) params.append(k, inputs[k].value); });
+    res.textContent = '请求中...';
+    res.className = '';
+    try {
+      const resp = await fetch(proxy + (params.toString() ? '&' + params.toString() : ''), {
+        method: api.method,
+        body: api.method === 'POST' ? params : undefined
+      });
+      const text = await resp.text();
+      let pretty = text;
+      try { pretty = JSON.stringify(JSON.parse(text), null, 2); } catch (e) {}
+      res.textContent = 'HTTP ' + resp.status + '\n' + pretty;
+      res.className = resp.status < 400 ? 'ok' : 'err';
+    } catch (e) {
+      res.textContent = '请求失败: ' + e.message;
+      res.className = 'err';
+    }
+  };
+  card.appendChild(h); card.appendChild(d); card.appendChild(params); card.appendChild(btn); card.appendChild(res);
+  return card;
+}
+
+APIS.forEach(api => $('cards').appendChild(buildCard(api)));
+</script>
+</body>
+</html>

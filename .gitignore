@@ -1,0 +1,29 @@
+# Build outputs
+bin/
+obj/
+publish/
+out/
+
+# Avalonia / .NET
+*.user
+*.suo
+*.userprefs
+.vs/
+.idea/
+
+# Publish artifacts copied to project root
+*.dll
+*.exe
+*.pdb
+*.deps.json
+*.runtimeconfig.json
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# ZCode session artifacts
+.zcode/

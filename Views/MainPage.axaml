@@ -1,0 +1,199 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="880" d:DesignHeight="640"
+             x:Class="SkyVoice.Views.MainPage">
+
+    <Grid Margin="14" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="8">
+
+        <!-- ══════════ 顶栏：状态 / 服务器 / 当前群 / 连接控制 ══════════ -->
+        <Border Grid.Row="0" Classes="card" Padding="12,8">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                <!-- 左侧：状态胶囊 -->
+                <Border Background="{DynamicResource StatusBgBrush}" CornerRadius="15" Padding="12,5" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Ellipse x:Name="StateDot" Width="9" Height="9" VerticalAlignment="Center"
+                                 Classes="statusDot"/>
+                        <TextBlock x:Name="StateText" Text="未连接" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- 中间：服务器 + 群徽章（自动截断，不挤占右侧） -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center"
+                            Margin="0,0,8,0">
+                    <TextBlock x:Name="ServerNameText" Text="" FontSize="12"
+                               Foreground="{DynamicResource SecondaryTextBrush}" TextTrimming="CharacterEllipsis"
+                               VerticalAlignment="Center" MaxWidth="200"/>
+                    <Border x:Name="GroupBadge" Background="{DynamicResource StatusBgBrush}" CornerRadius="10" Padding="8,3"
+                            IsVisible="False" VerticalAlignment="Center">
+                        <TextBlock x:Name="GroupBadgeText" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                   MaxWidth="160" VerticalAlignment="Center"/>
+                    </Border>
+                </StackPanel>
+
+                <!-- 右侧：连接 / 静音 / 耳语 -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button x:Name="ConnectBtn" Classes="primary" MinHeight="34" Click="ConnectBtn_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <PathIcon Data="{StaticResource IconConnect}" Width="14" Height="14" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="ConnectStateText" Text="连接" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <ToggleButton x:Name="MuteBtn" MinHeight="34" Click="MuteBtn_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <PathIcon x:Name="MicIcon" Data="{StaticResource IconMic}" Width="14" Height="14" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="MicStatusText" Text="静音" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </ToggleButton>
+                    <CheckBox x:Name="WhisperCheck" Content="耳语" VerticalAlignment="Center" IsCheckedChanged="WhisperCheck_Changed"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- 最近日志提示（一行，非连接关键信息） -->
+        <TextBlock x:Name="StatusHint" Grid.Row="1" FontSize="12"
+                   Foreground="{DynamicResource SecondaryTextBrush}" TextTrimming="CharacterEllipsis"
+                   IsVisible="False"/>
+
+        <!-- ══════════ 内容区：宽屏三列 / 窄屏纵向（响应式切换，code-behind 保持） ══════════ -->
+        <Grid x:Name="ContentGrid" Grid.Row="2" ColumnDefinitions="240,6,*" ColumnSpacing="0" RowSpacing="8">
+
+            <!-- 左：群组面板 -->
+            <Border x:Name="GroupPanel" Grid.Column="0" Classes="card" Padding="12">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto,*" RowSpacing="6">
+
+                        <!-- 当前群状态卡 -->
+                        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                        <Border Background="{DynamicResource StatusBgBrush}" CornerRadius="8" Padding="8,4" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <PathIcon Data="{StaticResource IconGroup}" Width="14" Height="14" VerticalAlignment="Center"
+                                          Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                <TextBlock Text="当前群" FontSize="12" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource SecondaryTextBrush}"/>
+                            </StackPanel>
+                        </Border>
+                        <TextBlock x:Name="CurrentGroupText" Grid.Column="1" Text="未加群" VerticalAlignment="Center"
+                                   FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+                        <Button x:Name="LeaveGroupBtn" Grid.Column="2" Content="离开" Padding="8,2" FontSize="12"
+                                MinHeight="30" IsEnabled="False" Click="LeaveGroupBtn_Click"/>
+                    </Grid>
+
+                    <!-- 新建群：名 + 密码 + 类型 + 创建 -->
+                    <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                        <TextBox x:Name="NewGroupNameBox" PlaceholderText="新群名"/>
+                        <Button x:Name="CreateGroupBtn" Grid.Column="1" Content="创建"
+                                MinHeight="30" Click="CreateGroupBtn_Click"/>
+                    </Grid>
+                    <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                        <TextBox x:Name="NewGroupPasswordBox" PlaceholderText="密码(可选)"/>
+                        <ComboBox x:Name="NewGroupTypeCombo" Grid.Column="1" Width="78" MinHeight="30">
+                            <ComboBoxItem Content="普通"/>
+                            <ComboBoxItem Content="开放"/>
+                            <ComboBoxItem Content="独立"/>
+                        </ComboBox>
+                    </Grid>
+
+                    <!-- 群列表 -->
+                    <Grid Grid.Row="3" ColumnDefinitions="*,Auto">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <PathIcon Data="{StaticResource IconGroup}" Width="14" Height="14" VerticalAlignment="Center"
+                                      Foreground="{DynamicResource SecondaryTextBrush}"/>
+                            <TextBlock Classes="sectionTitle" Text="群列表" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <Button x:Name="RefreshGroupsBtn" Grid.Column="1" Content="刷新" Padding="8,2" FontSize="12"
+                                MinHeight="30" Click="RefreshGroupsBtn_Click"/>
+                    </Grid>
+                    <ListBox x:Name="GroupList" Grid.Row="4" Classes="panel" MaxHeight="190"/>
+
+                    <!-- 群成员 -->
+                    <Grid Grid.Row="5" ColumnDefinitions="*,Auto" Margin="0,4,0,0">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <PathIcon Data="{StaticResource IconPerson}" Width="14" Height="14" VerticalAlignment="Center"
+                                      Foreground="{DynamicResource SecondaryTextBrush}"/>
+                            <TextBlock Classes="sectionTitle" Text="群成员" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <Button x:Name="RefreshMembersBtn" Grid.Column="1" Content="刷新" Padding="8,2" FontSize="12"
+                                MinHeight="30" Click="RefreshMembersBtn_Click"/>
+                    </Grid>
+                    <TextBlock x:Name="MemberHint" Grid.Row="6" FontSize="11" Margin="2,0,0,0"
+                               Foreground="{DynamicResource SecondaryTextBrush}" Text="（连接或加入群后显示）"/>
+                    <ListBox x:Name="MemberList" Grid.Row="7" Classes="panel" MinHeight="80"/>
+                </Grid>
+            </ScrollViewer>
+            </Border>
+
+            <!-- 分隔条（宽屏竖 / 窄屏横，code-behind 切换） -->
+            <GridSplitter x:Name="WideSplitter" Grid.Column="1" Width="6" VerticalAlignment="Stretch"
+                          Background="Transparent" ShowsPreview="True" DragCompleted="Splitter_DragCompleted"/>
+
+            <!-- 右：正在说话 + 在线玩家 -->
+            <Grid x:Name="RightPanel" Grid.Column="2" RowDefinitions="Auto,6,*,6,140" RowSpacing="0">
+                <DockPanel Grid.Row="0">
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6" Margin="0,0,0,6">
+                        <PathIcon Data="{StaticResource IconWhisper}" Width="14" Height="14" VerticalAlignment="Center"
+                                  Foreground="{DynamicResource SecondaryTextBrush}"/>
+                        <TextBlock Classes="sectionTitle" Text="正在说话" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <ListBox x:Name="SpeakerList" Classes="panel" MaxHeight="150">
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal"/>
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                    </ListBox>
+                </DockPanel>
+                <GridSplitter Grid.Row="1" Height="6" HorizontalAlignment="Stretch"
+                              Background="Transparent" ShowsPreview="True"/>
+                <DockPanel Grid.Row="2">
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6" Margin="0,0,0,6">
+                        <PathIcon Data="{StaticResource IconPerson}" Width="14" Height="14" VerticalAlignment="Center"
+                                  Foreground="{DynamicResource SecondaryTextBrush}"/>
+                        <TextBlock Classes="sectionTitle" Text="在线玩家" VerticalAlignment="Center"/>
+                        <Button x:Name="RefreshPlayersBtn" Content="刷新" Padding="8,2" FontSize="12"
+                                MinHeight="30" Click="RefreshPlayersBtn_Click"/>
+                    </StackPanel>
+                    <ListBox x:Name="PlayerList" Classes="panel" MinHeight="80"/>
+                </DockPanel>
+                <GridSplitter Grid.Row="3" Height="6" HorizontalAlignment="Stretch"
+                              Background="Transparent" ShowsPreview="True"/>
+                <Grid Grid.Row="4" RowDefinitions="Auto,*">
+                    <TextBlock Classes="sectionTitle" Text="日志" VerticalAlignment="Center" Margin="0,0,0,6"/>
+                    <ListBox x:Name="LogList" Grid.Row="1" Classes="panel"/>
+                </Grid>
+            </Grid>
+        </Grid>
+
+        <!-- ══════════ 底部语音条：PTT / 电平 / 主音量 ══════════ -->
+        <Border Grid.Row="3" Classes="card" Padding="12,8">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                <Button x:Name="PttBtn" Grid.Column="0" Classes="ptt" Height="46"
+                        Content="按住说话（空格键 / 按住此按钮）"
+                        PointerPressed="PttBtn_PointerPressed"
+                        PointerReleased="PttBtn_PointerReleased"
+                        PointerCaptureLost="PttBtn_PointerCaptureLost"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" HorizontalAlignment="Right">
+                    <Button x:Name="MicLabelBtn" Classes="icon" MinHeight="0" Padding="4" Click="MicLabelBtn_Click"
+                            ToolTip.Tip="切换麦克风静音">
+                        <PathIcon x:Name="MicLabel" Data="{StaticResource IconMic}" Width="16" Height="16" VerticalAlignment="Center"
+                                  Foreground="{DynamicResource SecondaryTextBrush}"/>
+                    </Button>
+                    <ProgressBar x:Name="MicLevelBar" Classes="levels" Minimum="0" Maximum="1" Value="0"
+                                 Width="130" Height="8" VerticalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" HorizontalAlignment="Right">
+                    <Button x:Name="VolumeLabelBtn" Classes="icon" MinHeight="0" Padding="4" Click="VolumeLabelBtn_Click"
+                            ToolTip.Tip="切换扬声器静音">
+                        <PathIcon x:Name="VolumeLabel" Data="{StaticResource IconSpeaker}" Width="16" Height="16" VerticalAlignment="Center"
+                                  Foreground="{DynamicResource SecondaryTextBrush}"/>
+                    </Button>
+                    <Slider x:Name="VolumeSlider" Minimum="0" Maximum="1.5" Value="1"
+                            Width="140" VerticalAlignment="Center" ValueChanged="VolumeSlider_ValueChanged"/>
+                    <TextBlock x:Name="VolumeValue" TextAlignment="Right" VerticalAlignment="Center"
+                               Width="42" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,0 +1,211 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:semi="https://irihi.tech/semi"
+             x:Class="SkyVoice.App"
+             RequestedThemeVariant="Default">
+    <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
+
+    <Application.Styles>
+        <!-- Semi Design 主题（字节跳动 Semi Design 设计体系） -->
+        <semi:SemiTheme />
+
+        <!-- ══════════ 业务语义样式（在 Semi 主题之上） ══════════ -->
+
+        <Style Selector="Border.card">
+            <Setter Property="Background" Value="{DynamicResource RegionBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="BoxShadow" Value="0 1 4 0 #12000000" />
+        </Style>
+
+        <Style Selector="TextBlock.sectionTitle">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,0,0,2" />
+        </Style>
+
+        <!-- ══════════ 按钮：primary（主操作） ══════════ -->
+        <Style Selector="Button.primary">
+            <Setter Property="Background" Value="{DynamicResource PrimaryNormalBrush}" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="14,6" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+        <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource PrimaryHoverBrush}" />
+        </Style>
+        <Style Selector="Button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource PrimaryPressedBrush}" />
+        </Style>
+
+        <!-- ══════════ 按钮：danger（危险操作） ══════════ -->
+        <Style Selector="Button.danger">
+            <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+        <Style Selector="Button.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource DangerBgBrush}" />
+        </Style>
+
+        <!-- ══════════ 按钮：ptt（按住说话大按钮） ══════════ -->
+        <Style Selector="Button.ptt">
+            <Setter Property="Background" Value="{DynamicResource PttBrush}" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderBrush" Value="{DynamicResource PttBorderBrush}" />
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="Bold" />
+        </Style>
+        <Style Selector="Button.ptt:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource PttHoverBrush}" />
+        </Style>
+        <!-- 按住说话中（code-behind 切换 Classes） -->
+        <Style Selector="Button.ptt.held">
+            <Setter Property="Background" Value="{DynamicResource PttHeldBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource PttHeldBorderBrush}" />
+        </Style>
+        <Style Selector="Button.ptt.held:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource PttHeldBrush}" />
+        </Style>
+
+        <!-- ══════════ 面板列表 ══════════ -->
+        <Style Selector="ListBox.panel">
+            <Setter Property="Background" Value="{DynamicResource RegionBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="6" />
+            <Setter Property="MinHeight" Value="48" />
+        </Style>
+
+        <!-- 列表项圆角（悬停/选中态由 Semi 主题提供） -->
+        <Style Selector="ListBoxItem">
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="8,6" />
+        </Style>
+
+        <!-- ══════════ 电平条渐变 ══════════ -->
+        <Style Selector="ProgressBar.levels">
+            <Setter Property="Foreground" Value="{DynamicResource LevelBrush}" />
+            <Setter Property="Background" Value="{DynamicResource LevelBgBrush}" />
+            <Setter Property="CornerRadius" Value="3" />
+        </Style>
+
+        <!-- ══════════ 分隔条：悬停/拖动时高亮提示可拖拽 ══════════ -->
+        <Style Selector="GridSplitter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="GridSplitter:pointerover">
+            <Setter Property="Background" Value="{DynamicResource PrimaryHoverBrush}" />
+            <Setter Property="Opacity" Value="0.45" />
+        </Style>
+        <Style Selector="GridSplitter:drag">
+            <Setter Property="Background" Value="{DynamicResource PrimaryNormalBrush}" />
+            <Setter Property="Opacity" Value="0.6" />
+        </Style>
+
+        <!-- ══════════ 状态指示点（连接状态） ══════════ -->
+        <Style Selector="Ellipse.statusDot">
+            <Setter Property="Fill" Value="{DynamicResource StateOfflineBrush}" />
+        </Style>
+        <Style Selector="Ellipse.statusDot.online">
+            <Setter Property="Fill" Value="{DynamicResource StateOnlineBrush}" />
+        </Style>
+        <Style Selector="Ellipse.statusDot.busy">
+            <Setter Property="Fill" Value="{DynamicResource StateBusyBrush}" />
+        </Style>
+        <Style Selector="Ellipse.statusDot.reconnect">
+            <Setter Property="Fill" Value="{DynamicResource StateReconnectBrush}" />
+        </Style>
+
+        <!-- ══════════ 图标按钮（无边框透明底，悬停高亮） ══════════ -->
+        <Style Selector="Button.icon">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="4" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Button.icon:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource NavHoverBrush}" />
+        </Style>
+        <Style Selector="Button.icon:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource StatusBgBrush}" />
+        </Style>
+        <Style Selector="Button.icon.muted PathIcon">
+            <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+        </Style>
+    </Application.Styles>
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://SkyVoice/Assets/Icons.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- 页面切换动画 -->
+            <PageSlide x:Key="PageSlide" Duration="0:0:0.25" Orientation="Horizontal" />
+
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="IconBrush" Color="#2D2D2D" />
+                    <SolidColorBrush x:Key="BackgroundBrush" Color="#F2F3F5" />
+                    <SolidColorBrush x:Key="SidebarBrush" Color="#EBEDEF" />
+                    <SolidColorBrush x:Key="RegionBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="BorderBrush" Color="#D4D7DC" />
+                    <SolidColorBrush x:Key="SecondaryTextBrush" Color="#6E7686" />
+                    <SolidColorBrush x:Key="PrimaryNormalBrush" Color="#2E6BFF" />
+                    <SolidColorBrush x:Key="PrimaryHoverBrush" Color="#4C7FFF" />
+                    <SolidColorBrush x:Key="PrimaryPressedBrush" Color="#1F5AE6" />
+                    <SolidColorBrush x:Key="DangerBrush" Color="#E5484D" />
+                    <SolidColorBrush x:Key="DangerBgBrush" Color="#FDECEC" />
+                    <SolidColorBrush x:Key="NavHoverBrush" Color="#E2E5E9" />
+                    <SolidColorBrush x:Key="StatusBgBrush" Color="#ECEEF1" />
+                    <SolidColorBrush x:Key="PttBrush" Color="#2E6BFF" />
+                    <SolidColorBrush x:Key="PttHoverBrush" Color="#4C7FFF" />
+                    <SolidColorBrush x:Key="PttBorderBrush" Color="#8FB0FF" />
+                    <SolidColorBrush x:Key="PttHeldBrush" Color="#E5484D" />
+                    <SolidColorBrush x:Key="PttHeldBorderBrush" Color="#FF9090" />
+                    <SolidColorBrush x:Key="LevelBrush" Color="#40C057" />
+                    <SolidColorBrush x:Key="LevelBgBrush" Color="#E9ECEF" />
+                    <!-- 连接状态点 -->
+                    <SolidColorBrush x:Key="StateOnlineBrush" Color="#23A55A" />
+                    <SolidColorBrush x:Key="StateBusyBrush" Color="#F0B232" />
+                    <SolidColorBrush x:Key="StateReconnectBrush" Color="#F2994A" />
+                    <SolidColorBrush x:Key="StateOfflineBrush" Color="#9AA3B2" />
+                </ResourceDictionary>
+
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="IconBrush" Color="#F2F3F5" />
+                    <SolidColorBrush x:Key="BackgroundBrush" Color="#1E1F22" />
+                    <SolidColorBrush x:Key="SidebarBrush" Color="#1E1F22" />
+                    <SolidColorBrush x:Key="RegionBrush" Color="#2B2D31" />
+                    <SolidColorBrush x:Key="BorderBrush" Color="#3C3F45" />
+                    <SolidColorBrush x:Key="SecondaryTextBrush" Color="#9AA3B2" />
+                    <SolidColorBrush x:Key="PrimaryNormalBrush" Color="#2E6BFF" />
+                    <SolidColorBrush x:Key="PrimaryHoverBrush" Color="#4C7FFF" />
+                    <SolidColorBrush x:Key="PrimaryPressedBrush" Color="#1F5AE6" />
+                    <SolidColorBrush x:Key="DangerBrush" Color="#FF6B6B" />
+                    <SolidColorBrush x:Key="DangerBgBrush" Color="#3A2628" />
+                    <SolidColorBrush x:Key="NavHoverBrush" Color="#33373F" />
+                    <SolidColorBrush x:Key="StatusBgBrush" Color="#313338" />
+                    <SolidColorBrush x:Key="PttBrush" Color="#2E6BFF" />
+                    <SolidColorBrush x:Key="PttHoverBrush" Color="#4C7FFF" />
+                    <SolidColorBrush x:Key="PttBorderBrush" Color="#8FB0FF" />
+                    <SolidColorBrush x:Key="PttHeldBrush" Color="#E5484D" />
+                    <SolidColorBrush x:Key="PttHeldBorderBrush" Color="#FF9090" />
+                    <SolidColorBrush x:Key="LevelBrush" Color="#51CF66" />
+                    <SolidColorBrush x:Key="LevelBgBrush" Color="#343A40" />
+                    <!-- 连接状态点 -->
+                    <SolidColorBrush x:Key="StateOnlineBrush" Color="#23A55A" />
+                    <SolidColorBrush x:Key="StateBusyBrush" Color="#F0B232" />
+                    <SolidColorBrush x:Key="StateReconnectBrush" Color="#F2994A" />
+                    <SolidColorBrush x:Key="StateOfflineBrush" Color="#9AA3B2" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>
